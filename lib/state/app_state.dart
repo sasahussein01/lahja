@@ -53,6 +53,20 @@ class AppState extends ChangeNotifier {
     dialect = Dialect.fromId(p.getString('dialect'));
     providers = ProviderConfig.decodeList(p.getString('providers'));
 
+    // A key injected at build time makes the app work out of the box. It is
+    // only a default: anything the user saves in Settings wins, and the value
+    // lives in the build's environment, never in the repository.
+    const injectedKey = String.fromEnvironment('GEMINI_API_KEY');
+    if (injectedKey.isNotEmpty) {
+      providers = [
+        for (final provider in providers)
+          if (provider.id == 'gemini' && provider.key.trim().isEmpty)
+            provider.copyWith(key: injectedKey)
+          else
+            provider,
+      ];
+    }
+
     final rawHistory = p.getString('history');
     if (rawHistory != null) {
       try {

@@ -34,11 +34,19 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: build release apk
+        # The Gemini key is compiled into the release APK so the app opens ready
+        # to translate. It comes from a repository secret, so it never appears
+        # in a commit, in this file, or in the log; GitHub masks the value, and
+        # the command only passes it through. An empty secret builds an app
+        # that asks for a key in Settings, exactly as before.
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           attempt() {
             flutter build apk --release \
               --target-platform android-arm,android-arm64 \
-              --dart-define=LAHJA_BUILD="$(git rev-parse --short HEAD)"
+              --dart-define=LAHJA_BUILD="$(git rev-parse --short HEAD)" \
+              --dart-define=GEMINI_API_KEY="$GEMINI_API_KEY"
           }
           # Shared runners get rate limited by Maven Central often enough that a
           # single red run is normal. One paused retry turns it into a build.

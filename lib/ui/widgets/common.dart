@@ -422,6 +422,7 @@ class Segmented<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.height = 46,
+    this.onGlass = false,
   });
 
   final List<T> values;
@@ -429,6 +430,7 @@ class Segmented<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
   final double height;
+  final bool onGlass;
 
   @override
   Widget build(BuildContext context) {
@@ -438,7 +440,7 @@ class Segmented<T> extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: c.surfaceAlt,
+        color: onGlass ? c.ink.withValues(alpha: 0.05) : c.surfaceAlt,
         borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: LayoutBuilder(
@@ -455,9 +457,24 @@ class Segmented<T> extends StatelessWidget {
                 width: itemWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: c.surface,
+                    color: onGlass
+                        ? c.surface.withValues(alpha: 0.92)
+                        : c.surface,
                     borderRadius: BorderRadius.circular(Radii.sm - 3),
-                    border: Border.all(color: c.line),
+                    border: Border.all(
+                      color: onGlass
+                          ? c.surface.withValues(alpha: 0.9)
+                          : c.line,
+                    ),
+                    boxShadow: onGlass
+                        ? [
+                            BoxShadow(
+                              color: c.ink.withValues(alpha: 0.06),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               ),

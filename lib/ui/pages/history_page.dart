@@ -5,6 +5,7 @@ import '../../core/arabic.dart';
 import '../../core/tokens.dart';
 import '../../models/translation.dart';
 import '../../state/app_state.dart';
+import '../widgets/backdrop.dart';
 import '../widgets/common.dart';
 import 'detail_page.dart';
 import 'home_shell.dart';
@@ -88,7 +89,8 @@ class _HistoryPageState extends State<HistoryPage> {
 
         return SafeArea(
           bottom: false,
-          child: ListView(
+          child: AppBackdrop(
+            child: ListView(
             padding: pagePadding,
             children: [
               const SizedBox(height: Space.x2),
@@ -163,8 +165,9 @@ class _HistoryPageState extends State<HistoryPage> {
                   ),
                 const SizedBox(height: Space.x3),
               ],
-              const SizedBox(height: Space.x6),
+              barSpacer,
             ],
+          ),
           ),
         );
       },

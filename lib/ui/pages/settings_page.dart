@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/tokens.dart';
 import '../../models/dialect.dart';
 import '../../state/app_state.dart';
+import '../widgets/backdrop.dart';
 import '../widgets/common.dart';
 import 'home_shell.dart';
 
@@ -93,7 +94,8 @@ class _SettingsPageState extends State<SettingsPage> {
         final state = widget.state;
         return SafeArea(
           bottom: false,
-          child: ListView(
+          child: AppBackdrop(
+            child: ListView(
             padding: pagePadding,
             children: [
               const SizedBox(height: Space.x2),
@@ -249,8 +251,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: Space.x6),
+              barSpacer,
             ],
+          ),
           ),
         );
       },

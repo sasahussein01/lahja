@@ -9,6 +9,7 @@ import '../../models/translation.dart';
 import '../../services/translator.dart';
 import '../../state/app_state.dart';
 import '../widgets/common.dart';
+import '../widgets/glass.dart';
 import 'home_shell.dart';
 
 class TranslatePage extends StatefulWidget {
@@ -116,13 +117,16 @@ class _TranslatePageState extends State<TranslatePage> {
               const SizedBox(height: Space.x5),
               _DialectCard(state: state),
               const SizedBox(height: Space.x3),
-              SurfaceCard(
+              GlassPanel(
                 padding: const EdgeInsets.fromLTRB(
                   Space.x4,
                   Space.x3,
                   Space.x4,
                   Space.x2,
                 ),
+                tint: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF221C17)
+                    : const Color(0xFFFFFEFA),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -221,7 +225,7 @@ class _TranslatePageState extends State<TranslatePage> {
                 const SizedBox(height: Space.x3),
               ],
               _resultArea(state),
-              const SizedBox(height: Space.x6),
+              barSpacer,
             ],
           ),
         );
@@ -292,8 +296,9 @@ class _DialectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return SurfaceCard(
+    return GlassPanel(
       padding: const EdgeInsets.all(Space.x3),
+      blur: 14,
       child: Row(
         children: [
           Expanded(
@@ -302,6 +307,7 @@ class _DialectCard extends StatelessWidget {
               labelOf: (d) => d.short,
               selected: state.dialect,
               onChanged: (d) => state.setDialect(d),
+              onGlass: true,
             ),
           ),
           const SizedBox(width: Space.x2),
@@ -376,7 +382,7 @@ class _ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return SurfaceCard(
+    return GlassPanel(
       padding: const EdgeInsets.fromLTRB(
         Space.x4,
         Space.x3,

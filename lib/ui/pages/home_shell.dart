@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/tokens.dart';
-import '../../models/dialect.dart';
 import '../../state/app_state.dart';
+import '../widgets/backdrop.dart';
+import '../widgets/glass.dart';
 import 'settings_page.dart';
 import 'translate_page.dart';
 import 'history_page.dart';
 
-/// The three destinations, in a bar that stays out of the way.
+/// The three destinations, in a floating glass bar that the page scrolls behind.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.state});
 
@@ -31,49 +32,53 @@ class _HomeShellState extends State<HomeShell> {
     final c = AppColors.of(context);
     return Scaffold(
       backgroundColor: c.bg,
-      body: IndexedStack(
-        index: _index,
-        children: [
-          TranslatePage(state: widget.state, onNavigate: _go),
-          HistoryPage(state: widget.state),
-          SettingsPage(state: widget.state, embedded: true),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(top: BorderSide(color: c.line)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.x4,
-              vertical: Space.x2,
-            ),
-            child: Row(
+      body: AppBackdrop(
+        child: Stack(
+          children: [
+            IndexedStack(
+              index: _index,
               children: [
-                _NavItem(
-                  icon: LucideIcons.languages,
-                  label: 'ترجمة',
-                  selected: _index == 0,
-                  onTap: () => _go(0),
-                ),
-                _NavItem(
-                  icon: LucideIcons.history,
-                  label: 'السجل',
-                  selected: _index == 1,
-                  onTap: () => _go(1),
-                ),
-                _NavItem(
-                  icon: LucideIcons.settings2,
-                  label: 'الإعدادات',
-                  selected: _index == 2,
-                  onTap: () => _go(2),
-                ),
+                TranslatePage(state: widget.state, onNavigate: _go),
+                HistoryPage(state: widget.state),
+                SettingsPage(state: widget.state, embedded: true),
               ],
             ),
-          ),
+            Positioned(
+              left: Space.x4,
+              right: Space.x4,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Space.x3),
+                  child: GlassBar(
+                    child: Row(
+                      children: [
+                        _NavItem(
+                          icon: LucideIcons.languages,
+                          label: 'ترجمة',
+                          selected: _index == 0,
+                          onTap: () => _go(0),
+                        ),
+                        _NavItem(
+                          icon: LucideIcons.history,
+                          label: 'السجل',
+                          selected: _index == 1,
+                          onTap: () => _go(1),
+                        ),
+                        _NavItem(
+                          icon: LucideIcons.settings2,
+                          label: 'الإعدادات',
+                          selected: _index == 2,
+                          onTap: () => _go(2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -107,7 +112,7 @@ class _NavItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(Radii.md),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -128,7 +133,7 @@ class _NavItem extends StatelessWidget {
                       color: selected ? c.primary : c.inkFaint,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     label,
                     style: TextStyle(
@@ -217,6 +222,9 @@ class PageHeader extends StatelessWidget {
   }
 }
 
+/// Room at the bottom of every scrollable page for the floating bar.
+const SizedBox barSpacer = SizedBox(height: 108);
+
 /// Small helper so every screen uses the same page padding.
 const EdgeInsets pagePadding = EdgeInsets.fromLTRB(
   Space.x5,
@@ -224,6 +232,3 @@ const EdgeInsets pagePadding = EdgeInsets.fromLTRB(
   Space.x5,
   Space.x6,
 );
-
-/// A dialect label used consistently in cards and rows.
-String dialectTitle(Dialect dialect) => dialect.full;

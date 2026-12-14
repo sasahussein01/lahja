@@ -230,16 +230,39 @@ class _TranslatePageState extends State<TranslatePage> {
   }
 
   Widget _resultArea(AppState state) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.03),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: _resultChild(state),
+    );
+  }
+
+  Widget _resultChild(AppState state) {
     if (state.translating) {
-      return const _ResultSkeleton();
+      return const _ResultSkeleton(key: ValueKey('skeleton'));
     }
     final error = state.error;
     if (error != null) {
-      return _ErrorCard(error: error, onRetry: state.retry);
+      return _ErrorCard(
+        key: ValueKey(error.message),
+        error: error,
+        onRetry: state.retry,
+      );
     }
     final result = state.result;
     if (result != null) {
       return _ResultCard(
+        key: ValueKey(result.id),
         entry: result,
         fromCache: state.resultFromCache,
         onCopy: () => _copy(result.output),
@@ -251,6 +274,7 @@ class _TranslatePageState extends State<TranslatePage> {
       );
     }
     return _EmptyResult(
+      key: const ValueKey('empty'),
       onPick: (sample) {
         _controller.text = sample;
         setState(() {});
@@ -294,8 +318,47 @@ class _DialectCard extends StatelessWidget {
   }
 }
 
+class _TextAction extends StatelessWidget {
+  const _TextAction({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    required this.color,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'PlexArabic',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ResultCard extends StatelessWidget {
   const _ResultCard({
+    super.key,
     required this.entry,
     required this.fromCache,
     required this.onCopy,
@@ -357,7 +420,7 @@ class _ResultCard extends StatelessWidget {
           const SizedBox(height: Space.x2),
           Row(
             children: [
-              Icon(LucideIcons.penLine, size: 14, color: c.inkFaint),
+              Icon(LucideIcons.penLine, size: 13, color: c.inkFaint),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -367,26 +430,23 @@ class _ResultCard extends StatelessWidget {
                   style: textTheme.bodySmall?.copyWith(color: c.inkFaint),
                 ),
               ),
-              GestureDetector(
+            ],
+          ),
+          const SizedBox(height: Space.x1),
+          Row(
+            children: [
+              _TextAction(
+                label: 'ترجم تاني',
+                icon: LucideIcons.refreshCw,
                 onTap: onRefresh,
-                child: Text(
-                  'ترجم تاني',
-                  style: textTheme.labelMedium?.copyWith(
-                    color: c.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                color: c.primary,
               ),
-              const SizedBox(width: Space.x3),
-              GestureDetector(
+              const SizedBox(width: Space.x4),
+              _TextAction(
+                label: 'عدّل النص',
+                icon: LucideIcons.penLine,
                 onTap: onReuse,
-                child: Text(
-                  'عدّل النص',
-                  style: textTheme.labelMedium?.copyWith(
-                    color: c.inkSoft,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                color: c.inkSoft,
               ),
             ],
           ),
@@ -397,7 +457,7 @@ class _ResultCard extends StatelessWidget {
 }
 
 class _ErrorCard extends StatelessWidget {
-  const _ErrorCard({required this.error, required this.onRetry});
+  const _ErrorCard({super.key, required this.error, required this.onRetry});
 
   final TranslateException error;
   final Future<void> Function() onRetry;
@@ -500,7 +560,7 @@ class _Notice extends StatelessWidget {
 }
 
 class _EmptyResult extends StatelessWidget {
-  const _EmptyResult({required this.onPick});
+  const _EmptyResult({super.key, required this.onPick});
 
   final ValueChanged<String> onPick;
 
@@ -558,7 +618,7 @@ class _EmptyResult extends StatelessWidget {
 }
 
 class _ResultSkeleton extends StatelessWidget {
-  const _ResultSkeleton();
+  const _ResultSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -340,11 +340,7 @@ class _ProviderCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Switch(
-                    value: provider.enabled,
-                    onChanged: onEnabled,
-                    activeThumbColor: c.primary,
-                  ),
+                  AppSwitch(value: provider.enabled, onChanged: onEnabled),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
                     duration: const Duration(milliseconds: 200),

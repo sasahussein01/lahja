@@ -279,6 +279,21 @@ void main() {
     await shoot(tester, '09_onboarding_done');
   });
 
+  testWidgets('11 narrow phone dark', (tester) async {
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final state = await buildState(history: [], theme: ThemeMode.dark);
+    await pumpApp(tester, state);
+    await translateNow(
+      tester,
+      state,
+      'ممكن تجيبلي كوباية شاي من غير سكر',
+      Dialect.algerian,
+    );
+    await shoot(tester, '11_narrow_dark');
+  });
+
   testWidgets('10 home offline cache notice', (tester) async {
     await setSurface(tester);
     final state = await buildState();

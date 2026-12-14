@@ -435,12 +435,26 @@ class Segmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final index = values.indexOf(selected);
+    // On glass in the dark theme the track and the pill were nearly the same
+    // value, so the selected state read by text weight alone. The pill is now
+    // lifted a step and carries an accent hairline.
+    final pillColor = onGlass
+        ? (dark
+            ? Color.lerp(c.surface, Colors.white, 0.13)!
+            : c.surface.withValues(alpha: 0.92))
+        : c.surface;
+    final pillBorder = onGlass
+        ? (dark ? c.primary.withValues(alpha: 0.45) : c.surface.withValues(alpha: 0.9))
+        : c.line;
     return Container(
       height: height,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: onGlass ? c.ink.withValues(alpha: 0.05) : c.surfaceAlt,
+        color: onGlass
+            ? (dark ? c.ink.withValues(alpha: 0.10) : c.ink.withValues(alpha: 0.05))
+            : c.surfaceAlt,
         borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: LayoutBuilder(
@@ -448,24 +462,20 @@ class Segmented<T> extends StatelessWidget {
           final itemWidth = constraints.maxWidth / values.length;
           return Stack(
             children: [
-              AnimatedPositioned(
+              // Directional, not left: in an RTL layout the first option sits on
+              // the right, and a physical `left` would highlight the wrong one.
+              AnimatedPositionedDirectional(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                left: itemWidth * index,
+                start: itemWidth * index,
                 top: 0,
                 bottom: 0,
                 width: itemWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: onGlass
-                        ? c.surface.withValues(alpha: 0.92)
-                        : c.surface,
+                    color: pillColor,
                     borderRadius: BorderRadius.circular(Radii.sm - 3),
-                    border: Border.all(
-                      color: onGlass
-                          ? c.surface.withValues(alpha: 0.9)
-                          : c.line,
-                    ),
+                    border: Border.all(color: pillBorder),
                     boxShadow: onGlass
                         ? [
                             BoxShadow(

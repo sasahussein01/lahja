@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/arabic.dart';
 import '../../core/config.dart';
 import '../../core/providers.dart';
 import '../../core/tokens.dart';
@@ -188,7 +189,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         children: [
                           Text('السجل المحفوظ', style: textTheme.titleSmall),
                           Text(
-                            '${state.history.length} ترجمة على الجهاز',
+                            '${translationCountLabel(state.history.length)} على الجهاز',
                             style: textTheme.labelSmall,
                           ),
                         ],
@@ -422,7 +423,7 @@ class _ProviderCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: Space.x3),
-                  Text('عنوان الـ API', style: textTheme.labelMedium),
+                  Text('عنوان API', style: textTheme.labelMedium),
                   const SizedBox(height: Space.x1),
                   TextField(
                     controller: baseController,

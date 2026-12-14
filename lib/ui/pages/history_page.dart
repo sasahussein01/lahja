@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/arabic.dart';
 import '../../core/tokens.dart';
 import '../../models/translation.dart';
 import '../../state/app_state.dart';
@@ -95,7 +96,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 title: 'السجل',
                 subtitle: state.history.isEmpty
                     ? 'كل ترجمة بتتحفظ على جهازك'
-                    : '${state.history.length} ترجمة محفوظة',
+                    : savedTranslationsLabel(state.history.length),
                 trailing: state.history.isEmpty
                     ? null
                     : IconSquare(
@@ -235,9 +236,12 @@ class _HistoryTile extends StatelessWidget {
               children: [
                 Tag(label: entry.dialect.short),
                 const Spacer(),
-                Text(
-                  _time(entry.createdAt),
-                  style: textTheme.labelSmall,
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    _time(entry.createdAt),
+                    style: textTheme.labelSmall,
+                  ),
                 ),
               ],
             ),

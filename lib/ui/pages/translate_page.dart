@@ -210,7 +210,7 @@ class _TranslatePageState extends State<TranslatePage> {
               ),
               const SizedBox(height: Space.x3),
               PrimaryButton(
-                label: 'ترجم للدارجة ${state.dialect.short}',
+                label: 'ترجم للدارجة ${state.dialect.nameInSentence}',
                 icon: LucideIcons.sparkles,
                 loading: state.translating,
                 onPressed: count == 0 ? null : _translate,

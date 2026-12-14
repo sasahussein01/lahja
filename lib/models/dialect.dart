@@ -6,6 +6,9 @@ enum Dialect {
   /// Short label for segmented controls and chips.
   String get short => this == Dialect.moroccan ? 'مغربي' : 'جزائري';
 
+  /// The dialect name alone, for use inside a sentence.
+  String get nameInSentence => this == Dialect.moroccan ? 'المغربية' : 'الجزائرية';
+
   /// Full label used in headings and history rows.
   String get full => this == Dialect.moroccan ? 'الدارجة المغربية' : 'الدارجة الجزائرية';
 
